@@ -1,0 +1,7 @@
+[Unit]
+Description=Check the flight controller is still logging; restart it if not
+After=time-sync.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /home/hp-pi/photonic-mems/logger/fc/fc_watch.sh

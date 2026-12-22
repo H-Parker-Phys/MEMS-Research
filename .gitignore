@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+hardware/*_preview.png
+*_sliced.gcode.3mf
+.DS_Store
+data/
+
+# secrets and machine-local files
+.env
+*.env
+secrets*
+*.key
+*.pem

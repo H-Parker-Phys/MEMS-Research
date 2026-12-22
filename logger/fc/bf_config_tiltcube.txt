@@ -1,0 +1,20 @@
+# Betaflight 2026.12.2, built from source for MATEKF405STD (same pins as the Matek F405-OSD, ICM-20602)
+# Paste into the Betaflight CLI after a full-chip-erase flash, then: save
+set craft_name = TILTCUBE
+set blackbox_mode = ALWAYS          # log from power-on, no arming needed
+set blackbox_device = SDCARD
+set pid_process_denom = 2           # 8 kHz gyro -> 4 kHz loop
+set blackbox_sample_rate = 1/16     # -> 250 Hz log rate (1/4 = 1 kHz fills the 4 GiB log space in ~36 h)
+set blackbox_high_resolution = ON
+set debug_mode = GYRO_RAW           # debug[0..2] = raw gyro ADC counts (16.4 LSB per deg/s)
+set acc_lpf_hz = 0                  # accelerometer unfiltered
+set blackbox_disable_pids = ON
+set blackbox_disable_rc = ON
+set blackbox_disable_setpoint = ON
+set blackbox_disable_bat = ON
+set blackbox_disable_alt = ON
+set blackbox_disable_rssi = ON
+set blackbox_disable_motors = ON
+set blackbox_disable_servos = ON
+set blackbox_disable_rpm = ON
+set blackbox_disable_gps = ON

@@ -1,0 +1,20 @@
+# systemd unit: log both IMU breakouts from power-on until stopped.
+# Install:  sudo cp imu-logger.service /etc/systemd/system/ && sudo systemctl enable --now imu-logger
+# Each start makes a new ~/data/run_<UTC time>/ folder.  Watch it:  journalctl -u imu-logger -f
+[Unit]
+Description=Tilt-cube IMU logger (LSM6DSOX + MPU-6050)
+# Wait for the network clock: the Pi has no real-time clock, and before sync it boots with the
+# time it last shut down (run folders were misnamed by 80 min on 18 Dec).
+# Needs: systemctl enable systemd-time-wait-sync
+After=local-fs.target time-sync.target
+Wants=time-sync.target
+
+[Service]
+User=hp-pi
+Group=i2c
+ExecStart=/usr/bin/python3 -u /home/hp-pi/photonic-mems/logger/imu_logger.py --data /home/hp-pi/data
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
