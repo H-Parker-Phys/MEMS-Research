@@ -278,6 +278,24 @@ as optional device C.
 - Most of the setup ran over a Teleport VPN that dropped every few minutes (Harrison away). Most
   steps needed retries; ssh through checkmk was the most reliable route.
 
+## 2026-12-23 (Wed, 12:03 UTC): logger restarted with the MPU-6050 FIFO fix (garage run 1, part 2)
+
+- CASE's first morning report found the MPU-6050 columns shifted by one 16-bit word from
+  run_20261220_231801Z file 005 on (~21 Dec 04:00). Confirmed by hand: "temperature" 74.6 °C
+  = (74.6-36.53)x340 = 12,944 counts = az; "gx" -49 °/s = the temperature word. Cause: the logger
+  counted FIFO overflows but didn't reset the FIFO, and 1024 bytes isn't a whole number of
+  14-byte frames. The data is shifted, not lost; realign it before analysis. LSM6DSOX unaffected
+  (tagged FIFO).
+- Fix: on overflow, reset the FIFO and drop that read (commit d8b5a35). Deployed and the logger
+  restarted at 12:03:41 UTC, Harrison's call. The run continues in a new folder:
+  **run_20261220_231801Z (part 1, 60.8 h) + run_20261223_120342Z (part 2)**. Same setup, not
+  touched; the gap is a few seconds. The FC wasn't restarted and keeps its own log.
+- Check of part 2 after 90 s: MPU |a| 0.7805 g raw (same as part 1's clean files), temperature
+  17.36-17.48 °C, 0 overruns, rates 212.9 / 200.4 per s. The first 2 MPU rows after the device
+  reset are a settling transient (first row az 0.195 g, 29.6 °C), so trim them in analysis.
+- To do: analysis/realign_mpu.py for part 1 (find the word offset per stretch from the
+  temperature word), and a per-column range check in check_run.py.
+
 ---
 
 ## Failure log
