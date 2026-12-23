@@ -261,6 +261,23 @@ as optional device C.
     within 13 s each time, and none since. 752 MB used in 37.3 h (0.34 MB/min), so the 2.6 GB
     left lasts ~5 more days.
 
+## 2026-12-23 (Wed): CASE, the Hermes experiment manager, set up
+
+- Plan 2 gives an always-on Hermes agent the job of keeping the experiment alive and analysing it.
+  The existing Hermes agent (TARS, the house agent) has house-wide powers, which breaks Plan 2's
+  isolation rule, so the experiment gets its own agent: CASE.
+- Host: LXC 106 on node1, 10.10.10.9, Debian 13, Hermes Agent v1.0.8, user `case`. Model: Claude
+  Sonnet 5.5 through the same Anthropic API key as TARS (Harrison's choice).
+- Rules: agents/case/AGENTS.md (tiers 0-3, root-owned on the host). Persona: agents/case/SOUL.md.
+- Pi access: account `case` with read-only ACLs on the data and code, plus sudo for exactly
+  restarting and checking imu-logger, reading its journal, the FC state query, and the FC fetch
+  script (Tier 2, asks first). Tested: reads work, other sudo is refused.
+- Test prompt: it named itself and quoted its Tier 3 row word for word, so it is reading its rules.
+- Still to do: a GitHub key so CASE can commit, cron jobs (hourly health check, nightly report),
+  and connecting the Hermes desktop app over SSH.
+- Most of the setup ran over a Teleport VPN that dropped every few minutes (Harrison away). Most
+  steps needed retries; ssh through checkmk was the most reliable route.
+
 ---
 
 ## Failure log
