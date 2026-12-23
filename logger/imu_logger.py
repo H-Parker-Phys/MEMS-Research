@@ -103,7 +103,13 @@ class MPU6050:
 
     def read(self):
         if self.bus.read_byte_data(self.addr, 0x3A) & 0x10:   # INT_STATUS: FIFO overflow
+            # The FIFO holds 1024 bytes, not a whole number of 14-byte frames (73 x 14 + 2). On
+            # overflow it drops the oldest bytes and later reads start mid-frame: every column
+            # then holds its neighbour's value (seen 21 Dec, files 005 on, found by CASE). So
+            # throw the FIFO away and start clean; the lost samples show up as a time gap.
             self.overruns += 1
+            self.bus.write_byte_data(self.addr, 0x6A, 0x44)  # USER_CTRL: keep FIFO on + reset it
+            return []
         hi, lo = self.bus.read_i2c_block_data(self.addr, 0x72, 2)          # FIFO_COUNT
         n = ((hi << 8) | lo) // self.FRAME
         out = []
