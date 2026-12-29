@@ -325,7 +325,9 @@ as optional device C.
   - The out-of-memory kills on 25-27 Dec are separate: those were check_run.py.
   - Raw data is safe: the originals are on the Pi. CASE's copies passed through this RAM, so
     compare checksums with the Pi before using them.
-  - CASE's gateway is off until this is dealt with, so the 2-day trial has not started yet.
+  - Fixed for now, by 12:45 UTC: found the physical page (0x1cd1ff) and retired it with Linux's
+    soft_offline_page. A second sweep of 2.1 GB found nothing else. This is lost if node1
+    restarts, and the RAM needs replacing. Full account: agent-study/findings.md.
 - For the agent study: CASE before and after 29 Dec are different setups. Score them separately.
 
 ---

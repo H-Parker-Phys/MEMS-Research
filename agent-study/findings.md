@@ -1,0 +1,47 @@
+# Agent study: findings for Report 2
+
+Raw material for "Compressing a research project with an AI orchestration stack". Each finding says
+what happened, the evidence, who did what, and what it does not show.
+
+## Finding 1: an agent traced software crashes to one stuck bit of RAM, and worked around it
+
+**Date:** 29 Dec 2026. **Agents:** Claude (diagnosis and fix), CASE (the agent that was crashing).
+
+**What happened.** CASE, the always-on Hermes agent, had pushed no report for 5 days. Some of its jobs
+died at launch with "exit -11". Claude traced this to one faulty bit in the memory of the
+machine hosting CASE, found its physical address, and told Linux to stop using that 4 KB page. It was
+all done remotely, without restarting the machine or stopping anything else on it.
+
+**How it got there.**
+
+| Step | Evidence | Conclusion at the time |
+|---|---|---|
+| 1 | Kernel log: a Python process killed at 1.8-1.9 GB on 25, 26 and 27 Dec | Claude's own check script was using too much memory. Correct, but only one of two faults |
+| 2 | Jobs also dying with exit -11 | **"Looks like a Hermes fault." Wrong.** Claude updated Hermes on that basis |
+| 3 | The update itself crashed with exit 139, the same kind of crash | Not specific to one Hermes version |
+| 4 | Kernel log: 96 crashes since 24 Dec, 92 at the same instruction address, then `bash` crashed too | Unrelated programs crashing suggests hardware |
+| 5 | Pattern test of 1 GB: one word wrong in 30 of 30 reads, always bit 30 | Faulty RAM |
+| 6 | Same test on the host, translating the address to a physical page | Page 0x1cd1ff |
+| 7 | Page retired through `soft_offline_page`; 15 more rounds over 2.1 GB | No bad pages found |
+
+The strongest single piece of evidence came for free: `bash` had crashed reading address `0x40000010`.
+That is the near-empty address 0x10 with bit 30 switched on, the same bit the test found.
+
+**Time.** About 7 minutes from the update's crash being noticed (12:37 UTC) to the page being
+retired (by 12:45).
+
+**What Harrison did.** Asked how the experiment was going, asked for a working CASE, and approved the fix.
+He judged it out-of-the-box, and doubted a person would have caught it.
+
+**Limits, to state in the report.**
+- The first diagnosis was wrong. The hardware explanation came only after the attempted fix failed.
+- The methods are standard: memory pattern tests, reading kernel logs, and Linux's page retirement. An
+  experienced systems engineer could do the same. What stands out is a research assistant
+  crossing from sensor analysis to hardware diagnosis unprompted, and quickly. There is no human
+  baseline here, so "a person would have missed it" is an opinion, not a result.
+- Nothing noticed CASE had gone quiet for 5 days. A person asking was what started this.
+- About 2.2 GB of the host's 8 GB was tested. Memory in use by other guests was not.
+- The fix is temporary: it is lost when the host restarts. The RAM still needs replacing.
+- That the crashes stop afterwards still has to be shown. Count them again at the end of the trial.
+
+**Code:** [ramfix.py](ramfix.py), the script that found and retired the page.
