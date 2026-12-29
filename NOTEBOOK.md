@@ -318,6 +318,14 @@ as optional device C.
   - pi_health.sh reports "FC card full" as yes/no. It was a count that rose every 10 minutes,
     so it called the model every hour for nothing.
   - Container disk 16 -> 32 GB, and Hermes updated. Snapshot pre_fix_20261229 allows rollback.
+- **CASE's launch crashes: faulty RAM in its host (node1), not Hermes.** The host's kernel log has 96
+  crashes since 24 Dec, 92 of them at one instruction address, and today `bash` crashed too. A pattern
+  test of 1 GB in CASE's container found one stuck bit (bit 30 of one word), wrong in 30 of 30
+  reads. Only 1 of the host's 8 GB has been tested. The rejected model calls are still unexplained.
+  - The out-of-memory kills on 25-27 Dec are separate: those were check_run.py.
+  - Raw data is safe: the originals are on the Pi. CASE's copies passed through this RAM, so
+    compare checksums with the Pi before using them.
+  - CASE's gateway is off until this is dealt with, so the 2-day trial has not started yet.
 - For the agent study: CASE before and after 29 Dec are different setups. Score them separately.
 
 ---
