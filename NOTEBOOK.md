@@ -333,6 +333,13 @@ as optional device C.
 - **CASE is running, but its model calls are refused:** the API key reached its monthly limit (first refusal
   13:43 UTC, access due back 1 Jan). The test morning report failed for this reason. Recording and
   the hourly copy do not need the API.
+- **API limit raised by Harrison; CASE's test report worked** (19:48 UTC) and is pushed. Marked against the
+  raw data in agent-study/findings.md: numbers right, but it called the known MPU offset "cause unknown".
+- **Short pauses in the logger, found through CASE's report.** In the last 25 files the LSM has 101 gaps over
+  0.3 s (longest 6.0 s) and the MPU 56 (longest 7.4 s), bunched into certain hours. The sensors'
+  buffers cover most of this: about 0.02 % of LSM samples and 0.08 % of MPU samples are missing. They
+  go back to the first hour. Cause unknown. The sample counter n does not show the losses, so
+  the Allan analysis must find gaps from t_read, not n.
 - For the agent study: CASE before and after 29 Dec are different setups. Score them separately.
 
 ---

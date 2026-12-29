@@ -75,3 +75,25 @@ since 23 Dec, with about three quarters of its tokens in one long chat session.
 a warning before it is reached, and a way to report that does not depend on the model it has cut off.
 
 **Limits.** The size of the limit, and whether anything else uses the key, are not known here.
+
+## Finding 3: CASE's first report after the repair, marked against the raw data
+
+**Date:** 29 Dec 2026, 19:48 UTC, a test run started by Claude. **Agents:** CASE (report), Claude (marking).
+
+CASE wrote and pushed [the report](../reports/2026-12-29.md) by itself in about 1.5 minutes. The machine never had less than
+1.2 GB of memory free. Claude recounted from the raw files with a separate script.
+
+| CASE's claim | Check | Verdict |
+|---|---|---|
+| 101 LSM gaps over 0.3 s, longest 6.0 s | 101, 6.01 s | Right |
+| 56 MPU gaps, longest 7.4 s | 56, 7.38 s | Right |
+| Overruns 94 and 388, 11 FC fatal events | Same in the Pi's log | Right |
+| MPU reads 0.784 g, "cause unknown" | The number is right. The 18 Dec calibration in this repo already read 0.802 g uncorrected in this orientation (z offset -221 mg) | **Wrong conclusion** |
+| "No calibration for this run", so the 0.1 % check cannot be applied | The 18 Dec calibration is for these same sensors | **Wrong** |
+| Task took 6 minutes (tasks.csv) | The run took about 1.5 minutes | **Wrong** |
+
+**What it shows.** CASE copied and compared numbers accurately, and said plainly what it had not verified. It
+was weak at connecting a result to something already known elsewhere in the repo.
+
+**Limits.** One report. Its instructions are deliberately unchanged for the rest of the trial, so the
+30 and 31 Dec reports can be marked the same way.
