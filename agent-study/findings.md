@@ -44,4 +44,34 @@ He judged it out-of-the-box, and doubted a person would have caught it.
 - The fix is temporary: it is lost when the host restarts. The RAM still needs replacing.
 - That the crashes stop afterwards still has to be shown. Count them again at the end of the trial.
 
+**Follow-up: the fault had also damaged data (29 Dec, 15:00 UTC).** All 410 finished files on CASE's
+machine were checksummed against the Pi's originals. One differed: `lsm6dsox_041.csv`, in 4 bytes out
+of 39.9 million. Every error was a bit switched from 0 to 1 at bit 6 of a byte, as the stuck
+bit does. For example, `31679604` became `316w9604`. That file was copied at 12:24, before the fix.
+
+| Files copied | Compared | Damaged |
+|---|---|---|
+| Before the fix | 220 | 1 |
+| After the fix | 190 | 0 |
+
+One damaged file is too few to prove the fix worked, but it fits. The file was copied again and now
+matches. rsync's `--append` mode would never have repaired it, because the size was already right.
+
 **Code:** [ramfix.py](ramfix.py), the script that found and retired the page.
+
+## Finding 2: the agent was stopped by a spending limit nobody was watching
+
+**Date:** 29 Dec 2026. **Agents:** CASE (stopped), Claude (found it).
+
+**What happened.** About two hours into CASE's 2-day trial, its model calls began failing: the API key had
+reached its monthly usage limit, with access due back on 1 Jan. It surfaced only because
+Claude ran the morning report as a test.
+
+**Evidence.** CASE answered at 12:53 UTC; the first refusal in its log is 13:43. The house agent, TARS, uses
+the same key and logged the same error on 28 Dec at 10:09. Hermes estimates CASE cost about $6.53
+since 23 Dec, with about three quarters of its tokens in one long chat session.
+
+**What it shows.** A cap does its job, but on a shared key one agent's use can stop another. A cap also needs
+a warning before it is reached, and a way to report that does not depend on the model it has cut off.
+
+**Limits.** The size of the limit, and whether anything else uses the key, are not known here.

@@ -328,6 +328,11 @@ as optional device C.
   - Fixed for now, by 12:45 UTC: found the physical page (0x1cd1ff) and retired it with Linux's
     soft_offline_page. A second sweep of 2.1 GB found nothing else. This is lost if node1
     restarts, and the RAM needs replacing. Full account: agent-study/findings.md.
+- **CASE's data copy checked against the Pi:** 409 of 410 finished files identical. `lsm6dsox_041.csv`
+  had 4 bytes with one bit flipped, copied before the RAM fix. Copied again; it now matches.
+- **CASE is running, but its model calls are refused:** the API key reached its monthly limit (first refusal
+  13:43 UTC, access due back 1 Jan). The test morning report failed for this reason. Recording and
+  the hourly copy do not need the API.
 - For the agent study: CASE before and after 29 Dec are different setups. Score them separately.
 
 ---
