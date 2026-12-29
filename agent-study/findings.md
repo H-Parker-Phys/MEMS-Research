@@ -44,7 +44,7 @@ He judged it out-of-the-box, and doubted a person would have caught it.
 - The fix is temporary: it is lost when the host restarts. The RAM still needs replacing.
 - That the crashes stop afterwards still has to be shown. Count them again at the end of the trial.
 
-**Follow-up: the fault had also damaged data (29 Dec, 15:00 UTC).** All 410 finished files on CASE's
+**Follow-up: the fault had also damaged data (29 Dec, about 14:50 UTC).** All 410 finished files on CASE's
 machine were checksummed against the Pi's originals. One differed: `lsm6dsox_041.csv`, in 4 bytes out
 of 39.9 million. Every error was a bit switched from 0 to 1 at bit 6 of a byte, as the stuck
 bit does. For example, `31679604` became `316w9604`. That file was copied at 12:24, before the fix.
