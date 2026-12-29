@@ -1,0 +1,9 @@
+Morning report for the MEMS experiment. The data copy is not your job: case-sync.timer copies new data from the Pi to ~/data every hour.
+1) git -C ~/MEMS-Research pull --rebase, then read the newest entry in NOTEBOOK.md.
+2) Append your tasks.csv row with estimate_by_hand_min filled in, before doing the work.
+3) Read ~/data/sync_status.txt. If the last sync failed or is over 3 hours old, say so in the report.
+4) Run: python3 ~/MEMS-Research/logger/check_run.py ~/data/<newest run> --last 25   (about a day; takes a minute or two)
+5) Read ~/data/fc_watch.csv and, on the Pi, the last line of: sudo -n journalctl -u imu-logger -n 1 -o cat
+6) Apply the sanity checks in your rules. Compare rates, noise, gaps, overruns and temperature with your previous report, and explain anything that changed. The Allan deviation code is not written yet: mark that check not yet available.
+7) Write reports/YYYY-MM-DD.md (at most 10 lines), complete your tasks.csv row, commit and push. Check that the push worked before saying it did.
+8) Reply with at most 5 bullet lines.

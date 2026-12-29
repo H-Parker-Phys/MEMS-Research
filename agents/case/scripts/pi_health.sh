@@ -9,7 +9,7 @@ raw=$(ssh -o ConnectTimeout=20 -o BatchMode=yes pi '
   echo "status_line=$(sudo -n journalctl -u imu-logger -n 1 -o cat)"
   echo "fc_restarts=$(grep -c restart_result ~hp-pi/data/fc_watch.csv)"
   echo "fc_last=$(tail -1 ~hp-pi/data/fc_watch.csv | cut -d, -f2,4)"
-  echo "fc_card_full=$(grep -c card_full ~hp-pi/data/fc_watch.csv)"
+  echo "fc_card_full=$(tail -1 ~hp-pi/data/fc_watch.csv | grep -q card_full && echo yes || echo no)"
   echo "disk_used_pct=$(df --output=pcent / | tail -1 | tr -dc 0-9)"
   echo "run=$(ls -d ~hp-pi/data/run_* | tail -1 | xargs basename)"
 ' 2>&1) || { echo "pi=UNREACHABLE"; exit 0; }

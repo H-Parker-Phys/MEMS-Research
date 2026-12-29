@@ -1,0 +1,9 @@
+[Unit]
+Description=Copy new experiment data from the Pi
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=case
+ExecStart=/bin/bash /home/case/MEMS-Research/agents/case/scripts/sync_data.sh
+TimeoutStartSec=6h

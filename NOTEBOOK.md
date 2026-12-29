@@ -296,6 +296,30 @@ as optional device C.
 - To do: analysis/realign_mpu.py for part 1 (find the word offset per stretch from the
   temperature word), and a per-column range check in check_run.py.
 
+## 2026-12-29 (Tue): run extended to 31 Dec, CASE repaired
+
+- Harrison's call: keep the run going 2 more days, to about 12:30 UTC on 31 Dec, and use them to
+  see how useful a working CASE is. Run so far: 8.5 days, no Pi restart since 20 Dec.
+- MPU FIFO fix holds: the end of all 144 finished hourly files of part 2 is in range for both
+  sensors, with 371 MPU overflows so far. Garage 15.4-20.6 C.
+- The FC stopped logging on the evening of 27 Dec: Betaflight's 4 GiB is full. This is expected,
+  not a fault. It has ~7 days of data, with 11 SD-card failures recovered by the watchdog.
+  The extra 2 days have no FC data. Do not restart it, fetch it or format it.
+- CASE pushed no report from 24 to 29 Dec. Causes:
+  - Out of memory on 25, 26 and 27 Dec: node1's kernel log shows a Python process killed at
+    1.8-1.9 GB each time, right after 07:30. Matches check_run.py, which loaded the whole run.
+  - The data copy was a step in the model's job. It took too long, and the disk was too small.
+  - The log has 44 "died at launch" errors (exit -11, 27-29 Dec, mostly hourly checks), and some model calls were rejected
+    ("Invalid signature in thinking block"). Both look like Hermes faults. Not explained.
+- Changes, all on 29 Dec:
+  - check_run.py reads one file at a time, has --last N, counts gaps, and checks every column's
+    range. Tested: clean data passes, a copy shifted by one word fails (74.9 C, |a| 0.07 g).
+  - The copy is now a plain hourly timer (case-sync.timer). CASE only judges the results.
+  - pi_health.sh reports "FC card full" as yes/no. It was a count that rose every 10 minutes,
+    so it called the model every hour for nothing.
+  - Container disk 16 -> 32 GB, and Hermes updated. Snapshot pre_fix_20261229 allows rollback.
+- For the agent study: CASE before and after 29 Dec are different setups. Score them separately.
+
 ---
 
 ## Failure log
@@ -313,3 +337,4 @@ as optional device C.
 | 2026-12-18 | Told Harrison all three IMUs were recording overnight on the strength of one check at the start (FC card filling). Nothing watched the FC afterwards, and its log stopped partway through every bedroom run: ~7.5 h of FC data against ~24 h of breakout data | Listing the card on 20 Dec before the garage restart: LOG00004-7 add up to 704 MB, ~7.5 h at 1 kHz | fc_watch.sh + fc-watch.timer check every 10 min that the FC log is still growing and restart the FC if not. Lesson: a multi-day run needs a check that runs for the whole run, not just at the start |
 | 2026-12-23 | Morning job's first `tasks.csv` row was committed with only the estimate because my script crashed; the report also said rsync was "still going" when it had stopped (partial file 012, 467 MB of 4.4 GB copied) and the row logged errors=0 | Next session checked `ps` and the repo | Row fixed in a second commit; rsync restarted. Lesson: check the process is alive before reporting it as running |
 | 2026-12-23 | Wrote the MPU-6050 logger to count FIFO overflows but not reset the FIFO. The 1024-byte FIFO isn't a whole number of 14-byte frames, so after the first overflow (21 Dec, ~4-5 h into the garage run) every MPU column held its neighbour's value: 'temperature' 74.6 °C was really az, |a| read 0.05 g | CASE's first morning report flagged |a| 0.05 g, gyro -50 °/s, 74 °C from file 005 on; checked by hand: (74.6-36.53)x340 = 12,944 counts = az (0.791 g) | Logger now resets the FIFO on overflow (not yet deployed: needs a logger restart). Data is shifted, not lost: realign the word stream. Lesson: handle the overflow path, not just count it, and sanity-check every column (temperature range) in check_run |
+| 2026-12-29 | Gave CASE a check script that loads the whole run into memory, and put a multi-hour copy inside its job. CASE pushed no report for 5 days, and nothing told Harrison | Harrison asked how it was going; the repo had no reports after 23 Dec | Script streams, copy moved to a timer. Lesson: test with data the size it will really see, and have something outside the agent notice when the agent goes quiet |
