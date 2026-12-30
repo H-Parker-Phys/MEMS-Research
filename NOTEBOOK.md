@@ -342,6 +342,17 @@ as optional device C.
   the Allan analysis must find gaps from t_read, not n.
 - For the agent study: CASE before and after 29 Dec are different setups. Score them separately.
 
+## 2026-12-30 - Pi lost its Wi-Fi for 20 hours, kept recording
+
+- **The Pi's Wi-Fi stopped at 03:00 UTC** while switching between two access points; after that every attempt
+  to join failed inside the Wi-Fi driver. The logger was not affected.
+- Harrison restarted the Pi at about 22:57 UTC. That ended part 2 (`run_20261223_120342Z`): 7.45 days, up to
+  22:57:54. With part 1 that is 9.98 days of breakout data. Only the last moment of each file is
+  damaged: blank bytes at the end of both, and a broken final row in `mpu6050_178.csv`.
+- **Part 3** (`run_20261230_225857Z`) started by itself at 22:58:57.
+- The garage cooled to about 13.7 °C this afternoon (LSM6DSOX sensor). Offsets moved with it; noise did not.
+- CASE reported "Pi unreachable" at 07:31. The hourly copy had been failing since 03:57.
+
 ---
 
 ## Failure log
@@ -360,3 +371,4 @@ as optional device C.
 | 2026-12-23 | Morning job's first `tasks.csv` row was committed with only the estimate because my script crashed; the report also said rsync was "still going" when it had stopped (partial file 012, 467 MB of 4.4 GB copied) and the row logged errors=0 | Next session checked `ps` and the repo | Row fixed in a second commit; rsync restarted. Lesson: check the process is alive before reporting it as running |
 | 2026-12-23 | Wrote the MPU-6050 logger to count FIFO overflows but not reset the FIFO. The 1024-byte FIFO isn't a whole number of 14-byte frames, so after the first overflow (21 Dec, ~4-5 h into the garage run) every MPU column held its neighbour's value: 'temperature' 74.6 °C was really az, |a| read 0.05 g | CASE's first morning report flagged |a| 0.05 g, gyro -50 °/s, 74 °C from file 005 on; checked by hand: (74.6-36.53)x340 = 12,944 counts = az (0.791 g) | Logger now resets the FIFO on overflow (not yet deployed: needs a logger restart). Data is shifted, not lost: realign the word stream. Lesson: handle the overflow path, not just count it, and sanity-check every column (temperature range) in check_run |
 | 2026-12-29 | Gave CASE a check script that loads the whole run into memory, and put a multi-hour copy inside its job. CASE pushed no report for 5 days, and nothing told Harrison | Harrison asked how it was going; the repo had no reports after 23 Dec | Script streams, copy moved to a timer. Lesson: test with data the size it will really see, and have something outside the agent notice when the agent goes quiet |
+| 2026-12-30 | Told Harrison that a red light with no green meant the Pi had probably crashed, so he restarted it. It was still recording; only its Wi-Fi had died | The previous boot's journal: the logger was writing until the restart | Little lost (under a second or two of data plus a minute's gap). Lesson: a light is weak evidence; try Ethernet before restarting something that may be recording |
