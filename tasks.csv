@@ -6,3 +6,4 @@ T-CASE-004,2026-12-26,A,CASE,Morning report: sync run + checks + report,30,yes,,
 T-CASE-005,2026-12-27,A,CASE,Morning report: sync run + checks + report,30,yes,,,,,,,,,,
 T-CASE-006,2026-12-29,A,CASE,Morning report: sync run + checks + report,30,yes,6,0,,,report written; MPU |a| flag,,,,,evening run
 T-CASE-007,2026-12-30,A,CASE,Morning report: sync run + checks + report,30,yes,6,0,,,report written; Pi unreachable flagged,,,,,Pi no route to host; data to 02:56Z
+T-CASE-008,2026-12-31,A,CASE,Morning report: sync run + checks + report,30,yes,5,0,,,report written; all checks pass except known MPU |a| flag,,,,,part 3 only 8.5 h
