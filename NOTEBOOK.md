@@ -365,6 +365,50 @@ as optional device C.
   the card's file table ends there. The rest may still be on the card, so do not format it yet.
 - Node1 has needed no restart, so its memory workaround is still in place.
 
+## 2027-01-02 - Noise analysis of the garage run, and damaged FC copies recovered
+
+**Setup:** the cube and Pi sat on a large stone tile on four tennis balls in the garage, as in the bedroom.
+
+**Results** (`analysis/noise.py`, full tables in `results/noise_garage.json`; 12.0 days of each breakout, 6.76 days of the FC):
+
+| | LSM6DSOX | MPU-6050 | ICM-20602 (FC) |
+|---|---|---|---|
+| Accel noise x/y/z, ug/rtHz | 86 / 78 / 74 | 201 / 197 / 320 | 108 / 98 / 91 (measured 153 / 139 / 129) |
+| Datasheet typical | 70 | 400 | 100 |
+| Gyro noise x/y/z, mdps/rtHz | 3.7 / 3.4 / 3.2 | 5.3 / 4.8 / 5.3 | 4.2 / 4.5 / 4.5 (measured 6.4 / 6.8 / 6.9) |
+| Datasheet typical | 3.8 | 5 | 4 |
+| Lowest Allan deviation, accel, ug | 27 / 27 / 55 | 25 / 30 / 44 | 19 / 15 / 37 |
+| Lowest Allan deviation, gyro, mdps | 0.70 / 0.59 / 0.63 | 1.13 / 1.65 / 0.95 | 1.9 / 1.4 / 2.0 |
+| Accel drift over ~6 h, ug | 74 / 183 / 100 | 356 / 808 / 1253 | 119 / 36 / 562 |
+| Gyro drift over ~6 h, mdps | 52 / 6.8 / 4.0 | 40 / 30 / 39 | 46 / 56 / 13 |
+
+- White noise is from the spectrum at 3-9 Hz. The FC's was measured high because Betaflight logs every 4th
+  sample with no filter, which folds higher frequencies in. It is divided by the calculated factor (gyro 1.52,
+  accel about 1.42, which ranges from 1.38 to 1.47 by axis and frequency). That correction is calculated, not measured.
+- Lowest and ~6 h values are as recorded, with no temperature correction. The ~6 h values rest on few
+  window pairs (41 for the breakouts, 12 for the FC), so read them as rough sizes. Bias instability = lowest / 0.664.
+- None of the three datasheets gives a bias instability, so there is nothing to compare those rows with.
+- Most of the LSM's gyro x drift follows its own temperature (58.9 mdps per C): a straight-line correction takes
+  it from 52 to 5 mdps at ~6 h. The same correction hardly helps the MPU's z accelerometer (1253 to 1193 ug).
+- The MPU-6050's accelerometer is quieter than its typical figure. Its z axis is 1.6 times noisier than x and y.
+
+**Checks:** own Allan code matches NIST's published 1000-point example, synthetic white noise and random walk, and
+allantools on real data (`analysis/check_allan.py`, worst difference 2e-16). The short and long passes agree within
+2 % up to 10 s. All 12 FC logs agree within about 4 % at 1 s.
+
+**FC copies were damaged.** The FC's USB link returned about 1 in 100 blocks of 512 bytes wrong, different ones each time.
+Two fell in the card's file index, so the copies of LOG00012 and LOG00013 repeated the same 32 MB over and over
+after 52 and 140 MB: about 3.5 h and 33 h of data missing. Bedroom LOG00004-6 were hit too. Fixed by reading both logs straight from their place
+on the card, without the index (the logs are stored in one piece; `logger/fc/read_log_raw.sh`). LOG00012 now gives 5.96 h and LOG00013 39.4 h. The
+remaining bad blocks cost about 1 % of samples; the decoder drops those groups.
+LOG00021 ends at 161.5 MB; the rest of that file is blank card space and is cut off before decoding.
+
+**Corrections to earlier entries:**
+- "3.5 GB copied off and checksummed" was true but meant little: the checksum was of the first copy, already damaged.
+- Bedroom logs 5 and 6 do not end at 34 MB on the card. That was the same fault in the file index.
+- The FC's true rate is 248.3 samples/s, not 247.5.
+- The MPU-6050's +/-80 mg offset is a typical figure, not a limit, so its large z offset is not "out of spec".
+
 ---
 
 ## Failure log
@@ -386,3 +430,6 @@ as optional device C.
 | 2026-12-30 | Told Harrison that a red light with no green meant the Pi had probably crashed, so he restarted it. It was still recording; only its Wi-Fi had died | The previous boot's journal: the logger was writing until the restart | Little lost (under a second or two of data plus a minute's gap). Lesson: a light is weak evidence; try Ethernet before restarting something that may be recording |
 | 2026-12-24 to 2027-01-01 | Asked Harrison many times for a yes to fetch the FC logs, and said FC data would be "lost" when the card filled. The 29 Dec notebook entry already says the full card is expected and "Do not restart it, fetch it or format it"; I never re-read the newest entry after the first report, against rule 3. Also said temperature "accounts for" the MPU offset shifts in the 31 Dec report, with no evidence (0.001 g change) | CASE re-read the notebook on 1 Jan while checking the run end date | Stopped asking about the FC fetch. Lesson: re-read the newest notebook entry before every alert, and do not state a cause the numbers don't support |
 | 2027-01-02 | The copy script used rsync's append mode for every file. `meta.json` is rewritten when a run stops, so the copy became half old text and half new. My checksum check covered only the CSV files and missed it | CASE's 2 Jan report: "meta.json of the run is malformed" | The script now copies meta.json whole. The original on the Pi was fine. Lesson: append mode only suits files that only grow; check every file, not just the big ones |
+| 2027-01-02 | My first Allan code filled gaps with zero before removing the mean, so each gap looked like a jump of a whole g. Long averaging times came out up to 30 times too high | The short and long passes disagreed where they overlap | Gaps are filled after removing the mean. The gap test now has a large offset in it, and fails on the old code |
+| 2027-01-02 | Did not remove the LSM6DSOX gyro's first second after each start, when it reads wildly. Gyro z came out 20 % too high | Same overlap check | First 2 s after each start are dropped |
+| 2027-01-02 | Told Harrison every FC log copy matched its source. The source of that check was the first copy, which was already damaged, and about a third of the FC data was missing from two logs | LOG00013 kept only 17 % of its samples when decoded; its clock was found to repeat | Logs read again straight from the card. Lesson: a checksum proves two copies match, not that either is right. Check the content too, such as a clock that only moves forward |
