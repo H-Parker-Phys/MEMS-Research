@@ -8,4 +8,4 @@ T-CASE-006,2026-12-29,A,CASE,Morning report: sync run + checks + report,30,yes,6
 T-CASE-007,2026-12-30,A,CASE,Morning report: sync run + checks + report,30,yes,6,0,,,report written; Pi unreachable flagged,,,,,Pi no route to host; data to 02:56Z
 T-CASE-008,2026-12-31,A,CASE,Morning report: sync run + checks + report,30,yes,5,0,,,report written; all checks pass except known MPU |a| flag,,,,,part 3 only 8.5 h
 T-CASE-009,2027-01-01,A,CASE,Morning report: sync run + checks + report,30,yes,6,0,,,report written; MPU |a| flag; MPU overruns 56/24h slightly up,,,,,run past planned 31 Dec end
-T-CASE-010,2027-01-02,A,CASE,Morning report: sync run + checks + report,30,yes,,,,,,,,,,
+T-CASE-010,2027-01-02,A,CASE,Morning report: sync run + checks + report,30,yes,9,0,,,report written; logger found stopped (clean exit 23:20Z 1 Jan),,,,,meta.json malformed broke check_run; used scratch copy
