@@ -353,6 +353,18 @@ as optional device C.
 - The garage cooled to about 13.7 °C this afternoon (LSM6DSOX sensor). Offsets moved with it; noise did not.
 - CASE reported "Pi unreachable" at 07:31. The hourly copy had been failing since 03:57.
 
+## 2027-01-02 - Garage run finished: 12.0 days, all data on the Mac
+
+- **Breakout sensors:** recording stopped at 23:20:01 UTC on 1 Jan by a timer on the Pi. 12.0 days recorded, in
+  three parts (2.53 + 7.45 + 2.01 days). All 578 CSV files match the Pi's originals by checksum.
+- **Flight controller:** 12 garage logs (LOG00010-21, 3.5 GB) copied off and checksummed. The first 30,000
+  frames of each decode (about 247.5/s). The rest of each log has not been decoded yet.
+- LOG00012 and LOG00015 had one blank 512-byte sector in the header. Filled from LOG00013, which has the same
+  settings, with `analysis/fix_fc_header.py`. Raw files kept.
+- **Bedroom logs (1-9, not used for the main result):** 5 and 6 stop at 34 MB of 247 and 117 MB, because
+  the card's file table ends there. The rest may still be on the card, so do not format it yet.
+- Node1 has needed no restart, so its memory workaround is still in place.
+
 ---
 
 ## Failure log
@@ -373,3 +385,4 @@ as optional device C.
 | 2026-12-29 | Gave CASE a check script that loads the whole run into memory, and put a multi-hour copy inside its job. CASE pushed no report for 5 days, and nothing told Harrison | Harrison asked how it was going; the repo had no reports after 23 Dec | Script streams, copy moved to a timer. Lesson: test with data the size it will really see, and have something outside the agent notice when the agent goes quiet |
 | 2026-12-30 | Told Harrison that a red light with no green meant the Pi had probably crashed, so he restarted it. It was still recording; only its Wi-Fi had died | The previous boot's journal: the logger was writing until the restart | Little lost (under a second or two of data plus a minute's gap). Lesson: a light is weak evidence; try Ethernet before restarting something that may be recording |
 | 2026-12-24 to 2027-01-01 | Asked Harrison many times for a yes to fetch the FC logs, and said FC data would be "lost" when the card filled. The 29 Dec notebook entry already says the full card is expected and "Do not restart it, fetch it or format it"; I never re-read the newest entry after the first report, against rule 3. Also said temperature "accounts for" the MPU offset shifts in the 31 Dec report, with no evidence (0.001 g change) | CASE re-read the notebook on 1 Jan while checking the run end date | Stopped asking about the FC fetch. Lesson: re-read the newest notebook entry before every alert, and do not state a cause the numbers don't support |
+| 2027-01-02 | The copy script used rsync's append mode for every file. `meta.json` is rewritten when a run stops, so the copy became half old text and half new. My checksum check covered only the CSV files and missed it | CASE's 2 Jan report: "meta.json of the run is malformed" | The script now copies meta.json whole. The original on the Pi was fine. Lesson: append mode only suits files that only grow; check every file, not just the big ones |

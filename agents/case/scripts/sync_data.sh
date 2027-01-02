@@ -5,7 +5,9 @@
 set -uo pipefail
 STATUS=~/data/sync_status.txt
 if rsync -a --append --timeout=120 --include='run_202612[23]*/' --include='run_202612[23]*/**' \
-     --include='fc_watch.csv' --exclude='*' pi:/home/hp-pi/data/ ~/data/; then
+     --include='fc_watch.csv' --exclude='*' pi:/home/hp-pi/data/ ~/data/ \
+   && rsync -a --ignore-times --timeout=120 --include='run_202612[23]*/' --include='meta.json' \
+     --exclude='*' pi:/home/hp-pi/data/ ~/data/; then      # meta.json is rewritten, not appended to
     r=OK
 else
     r="FAILED (rsync exit $?)"
